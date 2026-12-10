@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-235430-4A3F-ExactBinarySymmetricChannelOptimalityNearIndependence",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Prove that for every $(C_u,C_v)\\in[0,1]^2$ there is a threshold $\\theta(C_u,C_v)\\in[0,1/2)$ such that for every $p\\in(\\theta(C_u,C_v),1/2]$, the two binary symmetric channels from $X$ to $U$ and from $Y$ to $V$ with crossover probabilities\n$$\n\\alpha=h_b^{-1}(1-C_u),\\qquad \\beta=h_b^{-1}(1-C_v).\n$$\nsatisfy the respective rate constraints and attain $R(C_u,C_v,p)$.",
+          "title": "Exact Binary Symmetric Channel Optimality Near Independence",
+          "value": "Seeks exact optimality on an interval of crossover probabilities near independence, with the threshold depending only on the two information budgets."
+        },
+        "zh": {
+          "statement": "证明对每组 $(C_u,C_v)\\in[0,1]^2$，都存在阈值 $\\theta(C_u,C_v)\\in[0,1/2)$，使得对每个 $p\\in(\\theta(C_u,C_v),1/2]$，从 $X$ 到 $U$ 和从 $Y$ 到 $V$ 的两条二元对称信道，取交叉概率\n$$\n\\alpha=h_b^{-1}(1-C_u),\\qquad \\beta=h_b^{-1}(1-C_v).\n$$\n时，分别满足各自的速率约束，并达到 $R(C_u,C_v,p)$。",
+          "title": "接近独立时二元对称信道的精确最优性",
+          "value": "询问交叉概率在接近独立的整个区间上是否精确最优，其中阈值仅由两侧的互信息预算决定。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Michael Dikshtein",
+          "Or Ordentlich",
+          "Shlomo Shamai (Shitz)"
+        ],
+        "locator": "Section 3.1, Conjecture 3, printed page 11, in The Double-Sided Information Bottleneck Function. Definition 2 and equation 11 set the optimization and source law.",
+        "path": "README.md",
+        "prior_credit": "Dikshtein, Ordentlich and Shamai (Shitz) posed the conjecture. The pinned Trureturing development contains a proof of attainment in the reduced crossover range.",
+        "revision": "008f2731b07f063991827d06566a417e0e2acfca",
+        "sha256": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b"
+      },
+      "state": "preparing",
+      "target_digest": "39225a90ae256d47004c1ce14832dce3f711e3d1f88797c2f4768bd1bd8b159f"
+    }
+  }
 }
