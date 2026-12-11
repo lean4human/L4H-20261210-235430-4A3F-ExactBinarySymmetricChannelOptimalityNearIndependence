@@ -24,6 +24,30 @@
           "value": "询问交叉概率在接近独立的整个区间上是否精确最优，其中阈值仅由两侧的互信息预算决定。"
         }
       },
+      "review": {
+        "boundary_cases": "Both endpoints of each budget are included. Crossover one half is included and gives independent output variables. The threshold is strictly below one half and the crossover comparison at that threshold is strict.",
+        "correspondence": {
+          "conclusion": "After choosing the budget pair, a single threshold leaves a nonempty interval up to and including independence. Throughout that interval the two prescribed binary symmetric channels obey their individual rate bounds and attain the supremum.",
+          "correspondence": "The Lean definitions use a probability mass function for each conditional row, two finite sums for the output law, and a supremum over accumulated feasible values. Explicit entropy inverse equations and candidate feasibility certify the interpretation used in the manuscript.",
+          "definitions": "Section 1.2 fixes the binary entropy inverse branch and information in bits. Definition 2 in Section 2.2 supplies the local product channel model and constrained maximization, and equation 11 supplies the doubly symmetric source law.",
+          "hypotheses": "Each budget ranges over the closed unit interval. The source bits have uniform marginals, and the two normalized stochastic kernels act separately on the two source coordinates with arbitrary finite output alphabets.",
+          "reviewer": "site-review-9uy5drWB-KdNo-lV9mybHAe0AavSrraxGzmkAn5MXFg",
+          "scope": "The reduced crossover range selects a representative up to relabeling one source bit. The claim is exact attainment in the binary source model. The two zero crossover conjectures have separate original statements in the same section.",
+          "source_statement": "Conjecture 3 in Section 3.1, printed page 11, asks for exact binary symmetric attainment at all sufficiently large reduced crossover probabilities for each of the two information budgets."
+        },
+        "dependencies": "Frozen Target imports Mathlib for finite probability mass functions, finite sums, logarithms, the entropy inverse construction and the extended real supremum. The proof submission cites the fixed Trureturing result separately.",
+        "domains": "The budgets and crossover are real numbers, the source coordinates are Boolean, and each finite output alphabet is represented up to a bijection by a finite type of its cardinality.",
+        "evidence": {
+          "audit_sha256": "709b792270fd726d8ea5c11d7f833472c328d06a37200f78383ee1b9489cc49c",
+          "owner_pull_request": 1,
+          "proposal_sha256": "1cab4d96db9a2d39ad6a0fae657d2342ef5a9d65a3e28412af8aa6f366fdd5c9"
+        },
+        "nonvacuity": "Crossover one half always lies in the asserted interval. Constant channels already make the feasible set nonempty for all permitted budgets, and the target additionally establishes feasibility of its prescribed pair.",
+        "preparer": "site-publication-008f2731b07f063991827d06566a417e0e2acfca",
+        "reviewer": "site-review-9uy5drWB-KdNo-lV9mybHAe0AavSrraxGzmkAn5MXFg",
+        "source_sha256": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b",
+        "target_digest": "39225a90ae256d47004c1ce14832dce3f711e3d1f88797c2f4768bd1bd8b159f"
+      },
       "source": {
         "authors": [
           "Michael Dikshtein",
@@ -36,7 +60,7 @@
         "revision": "008f2731b07f063991827d06566a417e0e2acfca",
         "sha256": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "39225a90ae256d47004c1ce14832dce3f711e3d1f88797c2f4768bd1bd8b159f"
     }
   }

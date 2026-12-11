@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Each of zero and one is admitted independently for either coordinate of the budget pair.",
+      "clause": "budget-quantifiers",
+      "conclusion": "The result applies to every such ordered pair of budgets, including unequal pairs.",
+      "definitions": "The two real budget variables bound the information of the two respective input and output pairs.",
+      "dependencies": "The input marginals of the doubly symmetric source are each uniform, so each has entropy one bit.",
+      "hypotheses": "Each budget separately satisfies both inclusive unit interval inequalities.",
+      "nonvacuity": "The two closed unit intervals have members, and constant test channels satisfy both budget inequalities.",
+      "quantifiers": "The universal binder for each budget appears before the existential crossover threshold.",
+      "scope_and_credit": "This is the budget quantifier of Dikshtein, Ordentlich and Shamai in Conjecture 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The upper endpoint at independence is included. The threshold itself is excluded by the strict comparison.",
+      "clause": "crossover-threshold",
+      "conclusion": "For the same budget pair and the same chosen threshold, the succeeding conclusion holds throughout the stated interval.",
+      "definitions": "The reduced crossover is the probability that the two source bits differ after choosing the orientation of one bit.",
+      "dependencies": "Section 3.1 uses the limit toward one half and Section 6.1 discusses exact optimality. Relabeling one source bit exchanges complementary crossovers.",
+      "hypotheses": "The threshold is nonnegative and strictly below one half. The crossover is at most one half and strictly above that threshold.",
+      "nonvacuity": "One half is always in the asserted interval because the chosen threshold is strictly smaller.",
+      "quantifiers": "The real threshold is existentially quantified after both budgets and before the universal crossover.",
+      "scope_and_credit": "The dossier fixes the reduced domain for Conjecture 3. The source asks for a sufficient threshold for exact attainment.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Lean real logarithms at zero give the continuous endpoint entropy convention once multiplied by the zero probability.",
+      "clause": "entropy-and-inverse",
+      "conclusion": "The branch determines the prescribed crossover and the main proposition explicitly requires both entropy identities.",
+      "definitions": "The two negative entropy terms use logarithms to base two, and the inverse is taken on the increasing branch up to one half.",
+      "dependencies": "Mathlib supplies base two logarithms, the closed interval subtype and the inverse function on that subtype.",
+      "hypotheses": "For either permitted information budget, one minus that budget is a valid entropy value between zero and one.",
+      "nonvacuity": "Binary entropy on the selected branch covers the entire closed unit interval, so each needed inverse value has a preimage.",
+      "quantifiers": "The entropy formula applies to a real argument and the inverse selects a crossover in the closed half interval.",
+      "scope_and_credit": "The entropy, logarithm convention and inverse branch come from Section 1.2 of the original article.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero budget selects crossover one half, and a full budget selects crossover zero.",
+      "clause": "inverse-parameters",
+      "conclusion": "The two explicit Lean entropy equalities require the selected crossovers to have the stated entropy values.",
+      "definitions": "The first channel crossover inverts one minus the first budget and the second inverts one minus the second budget.",
+      "dependencies": "The half interval codomain and the two direct entropy identities make the chosen inverse branch explicit.",
+      "hypotheses": "The closed unit budget bounds put both complements in the image of binary entropy on the selected branch.",
+      "nonvacuity": "The entropy range on the selected branch supplies both crossovers for every admitted budget pair.",
+      "quantifiers": "Each prescribed crossover depends on its own budget, and both identities precede the choice of threshold.",
+      "scope_and_credit": "The two parameter formulas appear in Conjecture 3, with the branch convention fixed in Section 1.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A crossover of zero makes a noiseless row and one half gives the uniform output distribution in each row.",
+      "clause": "symmetric-kernel",
+      "conclusion": "True noise gives the opposite bit and false noise gives the original bit, producing the same crossover in both rows.",
+      "definitions": "A Boolean noise bit is sampled with the specified probability and mapped to the output by exclusive or with the input.",
+      "dependencies": "Mathlib constructs the noise probability mass function and maps it to the two element output type.",
+      "hypotheses": "The subtype bounds imply that the crossover and its complement are both nonnegative and sum to one.",
+      "nonvacuity": "The normalized two point noise law produces an actual channel at both endpoints and everywhere between.",
+      "quantifiers": "The kernel specifies a probability mass function for each Boolean input, with one crossover shared by both inputs.",
+      "scope_and_credit": "This is the binary symmetric channel used in the original Conjecture 3 for each local encoder.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero the two bits agree almost surely, and at one half all four ordered pairs have equal mass.",
+      "clause": "source-joint-mass",
+      "conclusion": "Summing the four masses gives one and summing over either source coordinate gives a uniform marginal.",
+      "definitions": "Matching bits each have mass one half times one minus the crossover, and unequal bits each have half the crossover.",
+      "dependencies": "The same two cases are encoded by the Boolean equality test in the frozen Lean definition.",
+      "hypotheses": "The reduced crossover range makes each of the four masses nonnegative.",
+      "nonvacuity": "The formula defines a normalized source for every crossover admitted by the mathematical model.",
+      "quantifiers": "The displayed mass formula specifies all four ordered pairs of binary source symbols.",
+      "scope_and_credit": "The formula rewrites the two indicators in equation 11 of the original article as a two case mass function.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At independence the source product law yields a product output law for every pair of local encoders.",
+      "clause": "product-output-law",
+      "conclusion": "Summing the product conditional joint law over the two source variables returns the output joint mass used by the objective.",
+      "definitions": "Each summand is the source mass times the first output probability given the first bit and the second output probability given the second bit.",
+      "dependencies": "The frozen Lean product sum uses finite sums and the real masses of normalized probability mass functions.",
+      "hypotheses": "Each encoder has access to its own input bit as required by the Markov chain in Definition 2.",
+      "nonvacuity": "Finite normalized kernels always exist, including the one point constant kernels.",
+      "quantifiers": "For each fixed output pair, both source bits are summed over, and the two stochastic kernels are independently chosen.",
+      "scope_and_credit": "Definition 2 and equations 7 and 8 specify the local encoders, and equation 11 specifies the source factor.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero mass term contributes zero, and a positive joint mass has both marginal factors positive.",
+      "clause": "mutual-information-and-rates",
+      "conclusion": "This recovers the two information rates for the rate upper bounds and the same information unit for the objective.",
+      "definitions": "The formula sums mass times the logarithm of the mass divided by the product of its two marginals, then converts natural logarithms to bits.",
+      "dependencies": "Both one coordinate marginal sums and the base conversion expand directly in the frozen Lean information definition.",
+      "hypotheses": "The modeled inputs induce normalized joint laws, and the uniform source marginals give input and output pair masses equal to half the respective channel masses.",
+      "nonvacuity": "The sums are finite, and the logarithm of two is positive, so division for the unit conversion is defined.",
+      "quantifiers": "The information definition covers every finite joint table used for either rate or the output objective.",
+      "scope_and_credit": "Section 1.2 equation 5 defines mutual information with the base two convention used by Definition 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero and full budgets stay in the optimization and arbitrary singleton output alphabets are allowed.",
+      "clause": "finite-channel-optimum",
+      "conclusion": "This computes the same optimal value as the paper uses, since an attaining feasible pair makes the supremum a maximum.",
+      "definitions": "The objective takes the mutual information of the output law, and the extended real supremum ranges over values from feasible kernels.",
+      "dependencies": "The domain uses finite probability mass functions and the objective uses the product output marginal and the bit valued information sum.",
+      "hypotheses": "Both information rates are upper bounded by their assigned budgets and the fixed source law is shared by all competitors.",
+      "nonvacuity": "Singleton constant output kernels give a feasible pair and a finite value at every allowed budget pair.",
+      "quantifiers": "The achievable set ranges over both finite output cardinalities and over every stochastic kernel of the corresponding type.",
+      "scope_and_credit": "Definition 2 equation 7 gives the constrained maximum. Proposition 3 provides a reduction to binary auxiliaries while the target keeps the original finite competitors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At crossover one half the value is zero because all output pairs are independent. The proposition includes budget endpoints.",
+      "clause": "feasible-exact-attainment",
+      "conclusion": "The prescribed feasible pair reaches the entire optimal value, giving exact attainment on the crossover interval.",
+      "definitions": "The candidate pair is formed by applying the binary symmetric kernel definition to both specified inverse entropy parameters.",
+      "dependencies": "The judgment compares the extended real supremum with the finite candidate value embedded in the extended reals.",
+      "hypotheses": "Both candidate rates must be at most their own budgets. The asserted objective equality uses the same source crossover as the supremum.",
+      "nonvacuity": "The candidate feasibility conjuncts exhibit a member of the achievable set at each allowed crossover.",
+      "quantifiers": "The three conjuncts apply to every crossover in the interval determined by the fixed budget pair.",
+      "scope_and_credit": "Conjecture 3 makes the attainment assertion. Theorem 1 gives a leading asymptotic term and the fixed Trureturing result proves exact attainment.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "1cab4d96db9a2d39ad6a0fae657d2342ef5a9d65a3e28412af8aa6f366fdd5c9",
+  "repository": "lean4human/L4H-20261210-235430-4A3F-ExactBinarySymmetricChannelOptimalityNearIndependence",
+  "reviewer_operation": "site-review-9uy5drWB-KdNo-lV9mybHAe0AavSrraxGzmkAn5MXFg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The review covers both budget quantifiers, the nonempty crossover interval, the entropy inverse identities, both binary symmetric kernels, the four source masses, the product conditional law, mutual information in bits, all finite competitors, their paired rate constraints and exact feasible attainment. These account for Conjecture 3 and its governing definitions. The two conjectures at zero crossover have their own source statements and proof obligations.",
+  "source_digest": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b",
+  "target_id": "proposition"
+}
