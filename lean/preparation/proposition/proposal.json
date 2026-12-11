@@ -1,0 +1,131 @@
+{
+  "clauses": [
+    {
+      "excerpt": "for every $(C_u,C_v)\\in[0,1]^2$",
+      "id": "budget-quantifiers",
+      "lean_fragment": "  ∀ Cu : ℝ, 0 ≤ Cu → Cu ≤ 1 →\n    ∀ Cv : ℝ, 0 ≤ Cv → Cv ≤ 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "there is a threshold $\\theta(C_u,C_v)\\in[0,1/2)$ such that for every $p\\in(\\theta(C_u,C_v),1/2]$",
+      "id": "crossover-threshold",
+      "lean_fragment": "      ∃ θ : ℝ, 0 ≤ θ ∧ θ < 1 / 2 ∧\n        ∀ p : ℝ, 0 ≤ p → p ≤ 1 / 2 → θ < p →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where the supremum ranges over those test channels. Entropy and mutual information are measured in bits. Here $h_b(t)=-t\\log_2t-(1-t)\\log_2(1-t)$ with the continuous endpoint convention, and $h_b^{-1}$ inverts the restriction of $h_b$ to $[0,1/2]$. A binary symmetric channel flips its input bit with the same crossover probability for either input.",
+      "id": "entropy-and-inverse",
+      "lean_fragment": "private noncomputable def bottleneckBinaryEntropy (p : ℝ) : ℝ :=\n  -p * Real.logb 2 p - (1 - p) * Real.logb 2 (1 - p)\n\nprivate noncomputable def bottleneckEntropyInverse (y : ℝ) :\n    Set.Icc (0 : ℝ) (1 / 2 : ℝ) :=\n  letI : Nonempty (Set.Icc (0 : ℝ) (1 / 2 : ℝ)) := ⟨⟨0, by norm_num⟩⟩\n  Function.invFun (fun a : Set.Icc (0 : ℝ) (1 / 2 : ℝ) =>\n    bottleneckBinaryEntropy a.val) y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\alpha=h_b^{-1}(1-C_u),\\qquad \\beta=h_b^{-1}(1-C_v).\n$$",
+      "id": "inverse-parameters",
+      "lean_fragment": "      let α := bottleneckEntropyInverse (1 - Cu)\n      let β := bottleneckEntropyInverse (1 - Cv)\n      bottleneckBinaryEntropy α.val = 1 - Cu ∧\n      bottleneckBinaryEntropy β.val = 1 - Cv ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A binary symmetric channel flips its input bit with the same crossover probability for either input.",
+      "id": "symmetric-kernel",
+      "lean_fragment": "private noncomputable def bottleneckSymmetricChannel (a : Set.Icc (0 : ℝ) (1 / 2 : ℝ)) :\n    Bool → PMF (Fin 2) :=\n  let q : NNReal := ⟨a.val, a.property.1⟩\n  have hq : q ≤ 1 := by\n    change a.val ≤ 1\n    linarith [a.property.2]\n  fun x => (PMF.ofFintype (fun z : Bool => (↑(cond z q (1 - q)) : ENNReal))\n    (by simp [hq])).map (fun z => if Bool.xor x z then (1 : Fin 2) else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $(X,Y)$ be a doubly symmetric binary source with crossover probability $p\\in[0,1/2]$. For $x,y\\in\\{0,1\\}$ its joint mass function is\n$$\nP_{XY}(x,y)=\\frac12\\begin{cases}1-p & x=y,\\\\ p & x\\ne y.\\end{cases}\n$$",
+      "id": "source-joint-mass",
+      "lean_fragment": "private noncomputable def bottleneckSource (p : ℝ) (xy : Bool × Bool) : ℝ :=\n  (if xy.1 = xy.2 then 1 - p else p) / 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Allow arbitrary finite output alphabets for $U$ and $V$. The test channels have joint law\n$$\nP_{XYUV}(x,y,u,v)=P_{XY}(x,y)P_{U\\mid X}(u\\mid x)P_{V\\mid Y}(v\\mid y).\n$$",
+      "id": "product-output-law",
+      "lean_fragment": "private noncomputable def bottleneckOutputLaw {n m : ℕ} (p : ℝ)\n    (K : Bool → PMF (Fin n)) (L : Bool → PMF (Fin m)) (uv : Fin n × Fin m) : ℝ :=\n  ∑ x : Bool, ∑ y : Bool,\n    bottleneckSource p (x, y) * (K x uv.1).toReal * (L y uv.2).toReal",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Entropy and mutual information are measured in bits.",
+      "id": "mutual-information-and-rates",
+      "lean_fragment": "private noncomputable def bottleneckMutualInformation {A B : Type} [Fintype A] [Fintype B]\n    (q : A × B → ℝ) : ℝ :=\n  (∑ ab : A × B, q ab * Real.log\n    (q ab / ((∑ b : B, q (ab.1, b)) * (∑ a : A, q (a, ab.2))))) / Real.log 2\n\nprivate noncomputable def bottleneckRate {n : ℕ} (K : Bool → PMF (Fin n)) : ℝ :=\n  bottleneckMutualInformation (fun xu : Bool × Fin n => (K xu.1 xu.2).toReal / 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The double-sided information bottleneck value is\n$$\nR(C_u,C_v,p)=\\sup\\bigl\\{I(U;V)\\ \\bigm|\\ I(X;U)\\le C_u,\\ I(Y;V)\\le C_v\\bigr\\},\n$$\nwhere the supremum ranges over those test channels.",
+      "id": "finite-channel-optimum",
+      "lean_fragment": "private noncomputable def bottleneckObjective {n m : ℕ} (p : ℝ)\n    (K : Bool → PMF (Fin n)) (L : Bool → PMF (Fin m)) : ℝ :=\n  bottleneckMutualInformation (bottleneckOutputLaw p K L)\n\nprivate noncomputable def bottleneckOptimum (Cu Cv p : ℝ) : EReal :=\n  sSup {r | ∃ (n m : ℕ) (K : Bool → PMF (Fin n)) (L : Bool → PMF (Fin m)),\n    bottleneckRate K ≤ Cu ∧ bottleneckRate L ≤ Cv ∧\n    r = (bottleneckObjective p K L : EReal)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "satisfy the respective rate constraints and attain $R(C_u,C_v,p)$.",
+      "id": "feasible-exact-attainment",
+      "lean_fragment": "          bottleneckRate (bottleneckSymmetricChannel α) ≤ Cu ∧\n          bottleneckRate (bottleneckSymmetricChannel β) ≤ Cv ∧\n          bottleneckOptimum Cu Cv p =\n            (bottleneckObjective p (bottleneckSymmetricChannel α)\n              (bottleneckSymmetricChannel β) : EReal)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-008f2731b07f063991827d06566a417e0e2acfca",
+  "reading": {
+    "en": {
+      "contribution": "The target defines the joint source law, the two separate stochastic encoders and their mutual information in bits. It includes every finite output alphabet, fixes the inverse entropy branch between zero and one half, and asks for a feasible attaining pair at every crossover above a budget dependent threshold in the reduced range.",
+      "credit": "Michael Dikshtein, Or Ordentlich and Shlomo Shamai (Shitz) posed Conjecture 3 in Section 3.1 of their 2022 Entropy article. The fixed Trureturing theorem supplies the proof of exact attainment. The paper establishes the leading asymptotic behavior and supplies numerical evidence for the conjecture.",
+      "motivation": "For two weakly correlated uniform source bits, the paper identifies binary symmetric channels in the leading asymptotic term. Conjecture 3 asks whether the prescribed pair already attains the exact maximum on an interval next to independence, with its threshold determined by the two information budgets.",
+      "statement": "Prove that for every $(C_u,C_v)\\in[0,1]^2$ there is a threshold $\\theta(C_u,C_v)\\in[0,1/2)$ such that for every $p\\in(\\theta(C_u,C_v),1/2]$, the two binary symmetric channels from $X$ to $U$ and from $Y$ to $V$ with crossover probabilities\n$$\n\\alpha=h_b^{-1}(1-C_u),\\qquad \\beta=h_b^{-1}(1-C_v).\n$$\nsatisfy the respective rate constraints and attain $R(C_u,C_v,p)$.",
+      "title": "Exact Binary Symmetric Channel Optimality Near Independence"
+    },
+    "zh": {
+      "contribution": "冻结目标定义联合信源、两条给定源比特后条件独立的局部随机编码信道和以比特为单位的互信息。目标允许任意有限输出字母表，使用零到二分之一之间的二元熵反函数分支，并要求指定的信道对在约化区间内对每个超过阈值的交叉率均可行且达到最优值。",
+      "credit": "Michael Dikshtein、Or Ordentlich 和 Shlomo Shamai (Shitz) 在二零二二年发表于 Entropy 的论文第 3.1 节提出猜想三。精确达到性的证明见固定版本的 Trureturing 定理。原论文给出首项渐近结果并为猜想提供数值证据。",
+      "motivation": "两位均匀信源比特的相关性很弱时，原论文的首项渐近式可由二元对称信道取得。猜想三问，指定的两条信道能否在接近独立的整个区间上达到精确最优值，其中阈值只由两侧互信息预算确定。",
+      "statement": "证明对每组 $(C_u,C_v)\\in[0,1]^2$，都存在阈值 $\\theta(C_u,C_v)\\in[0,1/2)$，使得对每个 $p\\in(\\theta(C_u,C_v),1/2]$，从 $X$ 到 $U$ 和从 $Y$ 到 $V$ 的两条二元对称信道，取交叉概率\n$$\n\\alpha=h_b^{-1}(1-C_u),\\qquad \\beta=h_b^{-1}(1-C_v).\n$$\n时，分别满足各自的速率约束，并达到 $R(C_u,C_v,p)$。",
+      "title": "接近独立时二元对称信道的精确最优性"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-235430-4A3F-ExactBinarySymmetricChannelOptimalityNearIndependence",
+  "review_scope": {
+    "boundary_cases": "Both endpoints of each budget are included. Crossover one half is included and gives independent output variables. The threshold is strictly below one half and the crossover comparison at that threshold is strict.",
+    "correspondence": {
+      "conclusion": "After choosing the budget pair, a single threshold leaves a nonempty interval up to and including independence. Throughout that interval the two prescribed binary symmetric channels obey their individual rate bounds and attain the supremum.",
+      "correspondence": "The Lean definitions use a probability mass function for each conditional row, two finite sums for the output law, and a supremum over accumulated feasible values. Explicit entropy inverse equations and candidate feasibility certify the interpretation used in the manuscript.",
+      "definitions": "Section 1.2 fixes the binary entropy inverse branch and information in bits. Definition 2 in Section 2.2 supplies the local product channel model and constrained maximization, and equation 11 supplies the doubly symmetric source law.",
+      "hypotheses": "Each budget ranges over the closed unit interval. The source bits have uniform marginals, and the two normalized stochastic kernels act separately on the two source coordinates with arbitrary finite output alphabets.",
+      "reviewer": "site-review-9uy5drWB-KdNo-lV9mybHAe0AavSrraxGzmkAn5MXFg",
+      "scope": "The reduced crossover range selects a representative up to relabeling one source bit. The claim is exact attainment in the binary source model. The two zero crossover conjectures have separate original statements in the same section.",
+      "source_statement": "Conjecture 3 in Section 3.1, printed page 11, asks for exact binary symmetric attainment at all sufficiently large reduced crossover probabilities for each of the two information budgets."
+    },
+    "dependencies": "Frozen Target imports Mathlib for finite probability mass functions, finite sums, logarithms, the entropy inverse construction and the extended real supremum. The proof submission cites the fixed Trureturing result separately.",
+    "domains": "The budgets and crossover are real numbers, the source coordinates are Boolean, and each finite output alphabet is represented up to a bijection by a finite type of its cardinality.",
+    "nonvacuity": "Crossover one half always lies in the asserted interval. Constant channels already make the feasible set nonempty for all permitted budgets, and the target additionally establishes feasibility of its prescribed pair.",
+    "preparer": "site-publication-008f2731b07f063991827d06566a417e0e2acfca",
+    "reviewer": "site-review-9uy5drWB-KdNo-lV9mybHAe0AavSrraxGzmkAn5MXFg",
+    "source_sha256": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b",
+    "target_digest": "39225a90ae256d47004c1ce14832dce3f711e3d1f88797c2f4768bd1bd8b159f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Michael Dikshtein",
+      "Or Ordentlich",
+      "Shlomo Shamai (Shitz)"
+    ],
+    "locator": "Section 3.1, Conjecture 3, printed page 11, in The Double-Sided Information Bottleneck Function. Definition 2 and equation 11 set the optimization and source law.",
+    "path": "README.md",
+    "prior_credit": "Dikshtein, Ordentlich and Shamai (Shitz) posed the conjecture. The pinned Trureturing development contains a proof of attainment in the reduced crossover range.",
+    "revision": "008f2731b07f063991827d06566a417e0e2acfca",
+    "sha256": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b"
+  },
+  "source_digest": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b",
+  "sources": {
+    "README.md": {
+      "sha256": "63468576fc0eb01c50cc41737ec16af4dad796544467d4c02b3cf8480509ed0b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nprivate noncomputable def bottleneckBinaryEntropy (p : ℝ) : ℝ :=\n  -p * Real.logb 2 p - (1 - p) * Real.logb 2 (1 - p)\n\nprivate noncomputable def bottleneckEntropyInverse (y : ℝ) :\n    Set.Icc (0 : ℝ) (1 / 2 : ℝ) :=\n  letI : Nonempty (Set.Icc (0 : ℝ) (1 / 2 : ℝ)) := ⟨⟨0, by norm_num⟩⟩\n  Function.invFun (fun a : Set.Icc (0 : ℝ) (1 / 2 : ℝ) =>\n    bottleneckBinaryEntropy a.val) y\n\nprivate noncomputable def bottleneckSource (p : ℝ) (xy : Bool × Bool) : ℝ :=\n  (if xy.1 = xy.2 then 1 - p else p) / 2\n\nprivate noncomputable def bottleneckSymmetricChannel (a : Set.Icc (0 : ℝ) (1 / 2 : ℝ)) :\n    Bool → PMF (Fin 2) :=\n  let q : NNReal := ⟨a.val, a.property.1⟩\n  have hq : q ≤ 1 := by\n    change a.val ≤ 1\n    linarith [a.property.2]\n  fun x => (PMF.ofFintype (fun z : Bool => (↑(cond z q (1 - q)) : ENNReal))\n    (by simp [hq])).map (fun z => if Bool.xor x z then (1 : Fin 2) else 0)\n\nprivate noncomputable def bottleneckMutualInformation {A B : Type} [Fintype A] [Fintype B]\n    (q : A × B → ℝ) : ℝ :=\n  (∑ ab : A × B, q ab * Real.log\n    (q ab / ((∑ b : B, q (ab.1, b)) * (∑ a : A, q (a, ab.2))))) / Real.log 2\n\nprivate noncomputable def bottleneckRate {n : ℕ} (K : Bool → PMF (Fin n)) : ℝ :=\n  bottleneckMutualInformation (fun xu : Bool × Fin n => (K xu.1 xu.2).toReal / 2)\n\nprivate noncomputable def bottleneckOutputLaw {n m : ℕ} (p : ℝ)\n    (K : Bool → PMF (Fin n)) (L : Bool → PMF (Fin m)) (uv : Fin n × Fin m) : ℝ :=\n  ∑ x : Bool, ∑ y : Bool,\n    bottleneckSource p (x, y) * (K x uv.1).toReal * (L y uv.2).toReal\n\nprivate noncomputable def bottleneckObjective {n m : ℕ} (p : ℝ)\n    (K : Bool → PMF (Fin n)) (L : Bool → PMF (Fin m)) : ℝ :=\n  bottleneckMutualInformation (bottleneckOutputLaw p K L)\n\nprivate noncomputable def bottleneckOptimum (Cu Cv p : ℝ) : EReal :=\n  sSup {r | ∃ (n m : ℕ) (K : Bool → PMF (Fin n)) (L : Bool → PMF (Fin m)),\n    bottleneckRate K ≤ Cu ∧ bottleneckRate L ≤ Cv ∧\n    r = (bottleneckObjective p K L : EReal)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ Cu : ℝ, 0 ≤ Cu → Cu ≤ 1 →\n    ∀ Cv : ℝ, 0 ≤ Cv → Cv ≤ 1 →\n      let α := bottleneckEntropyInverse (1 - Cu)\n      let β := bottleneckEntropyInverse (1 - Cv)\n      bottleneckBinaryEntropy α.val = 1 - Cu ∧\n      bottleneckBinaryEntropy β.val = 1 - Cv ∧\n      ∃ θ : ℝ, 0 ≤ θ ∧ θ < 1 / 2 ∧\n        ∀ p : ℝ, 0 ≤ p → p ≤ 1 / 2 → θ < p →\n          bottleneckRate (bottleneckSymmetricChannel α) ≤ Cu ∧\n          bottleneckRate (bottleneckSymmetricChannel β) ≤ Cv ∧\n          bottleneckOptimum Cu Cv p =\n            (bottleneckObjective p (bottleneckSymmetricChannel α)\n              (bottleneckSymmetricChannel β) : EReal)\n",
+    "state": "preparing",
+    "target_digest": "39225a90ae256d47004c1ce14832dce3f711e3d1f88797c2f4768bd1bd8b159f"
+  },
+  "target_id": "proposition"
+}
